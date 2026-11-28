@@ -46,15 +46,6 @@ class ObjectToArrayTransformServiceTest extends TestCase
         $this->assertEquals($expectedValue, $value);
     }
 
-    public static function provideTransformCases(): Generator
-    {
-        yield ['id', self::getShopModel(), ['id' => 33, 'city' => ['id' => 500]]];
-        yield ['name', self::getShopModel(), ['name' => 'Apple', 'city' => ['name' => 'London']]];
-        yield ['all', self::getShopModel(), ['id' => 33, 'name' => 'Apple', 'city' => ['id' => 500, 'name' => 'London', 'latitude' => 54.343_434_3, 'longitude' => 55.333_425_45]]];
-        yield ['all', self::getUserModel(), ['id' => 15, 'username' => 'transformer', 'email' => 'user@gmail.com']];
-        yield ['all', self::getIssetFieldModel(), ['id' => 100, 'value' => 'value']];
-    }
-
     #[DataProvider('provideDateFormatPriorityCases')]
     public function testDateFormatPriority(string $source, string $expectedDate): void
     {
@@ -63,13 +54,6 @@ class ObjectToArrayTransformServiceTest extends TestCase
         $expected = ['createdAt' => $expectedDate];
 
         $this->assertSame($expected, $value);
-    }
-
-    public static function provideDateFormatPriorityCases(): Generator
-    {
-        yield 'default format' => ['date_default', '2024-01-02 03:04:05'];
-        yield 'source format' => ['date_source', '02.01.2024'];
-        yield 'field format overrides source format' => ['date_field', '2024'];
     }
 
     public function testEmptyCollection(): void
@@ -103,8 +87,10 @@ class ObjectToArrayTransformServiceTest extends TestCase
     public function testObjectCollection(): void
     {
         $category = new Category('Phones');
-        $category->addProduct(new Product('Phone', self::getDate(), new ArrayIterator(['new'])));
-        $category->addProduct(new Product('Tablet', self::getDate()));
+        $product = new Product('Phone', self::getDate(), new ArrayIterator(['new']));
+        $category->addProduct($product);
+        $product = new Product('Tablet', self::getDate());
+        $category->addProduct($product);
 
         $value = $this->objectToArrayTransformService->transform('collection', $category);
 
@@ -119,7 +105,7 @@ class ObjectToArrayTransformServiceTest extends TestCase
         $this->assertSame($expected, $value);
     }
 
-    public function testSameObjectInSiblingBranchesIsNotCircular(): void
+    public function testSiblingSameObjectNotCircular(): void
     {
         $product = self::getProductModel();
         $category = new Category('Phones');
@@ -167,6 +153,22 @@ class ObjectToArrayTransformServiceTest extends TestCase
         $this->expectExceptionMessage('Class "NotExistClass" does not exist.');
 
         $this->objectToArrayTransformService->transform('all', 'NotExistClass');
+    }
+
+    public static function provideTransformCases(): Generator
+    {
+        yield ['id', self::getShopModel(), ['id' => 33, 'city' => ['id' => 500]]];
+        yield ['name', self::getShopModel(), ['name' => 'Apple', 'city' => ['name' => 'London']]];
+        yield ['all', self::getShopModel(), ['id' => 33, 'name' => 'Apple', 'city' => ['id' => 500, 'name' => 'London', 'latitude' => 54.343_434_3, 'longitude' => 55.333_425_45]]];
+        yield ['all', self::getUserModel(), ['id' => 15, 'username' => 'transformer', 'email' => 'user@gmail.com']];
+        yield ['all', self::getIssetFieldModel(), ['id' => 100, 'value' => 'value']];
+    }
+
+    public static function provideDateFormatPriorityCases(): Generator
+    {
+        yield 'default format' => ['date_default', '2024-01-02 03:04:05'];
+        yield 'source format' => ['date_source', '02.01.2024'];
+        yield 'field format overrides source format' => ['date_field', '2024'];
     }
 
     private static function getParameterBagData(): array
