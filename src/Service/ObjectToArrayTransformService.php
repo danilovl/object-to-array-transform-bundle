@@ -76,6 +76,7 @@ readonly class ObjectToArrayTransformService implements ObjectToArrayTransformSe
             $fieldParameters = null;
 
             $subFields = null;
+
             if (is_array($objectField)) {
                 /** @var array<string, array<string, array>> $objectField */
                 /** @var string $field */
@@ -113,6 +114,7 @@ readonly class ObjectToArrayTransformService implements ObjectToArrayTransformSe
             }
 
             $fieldValueClass = null;
+
             if (is_object($fieldValue)) {
                 $fieldValueClass = (new ReflectionClass($fieldValue))->getShortName();
             }
